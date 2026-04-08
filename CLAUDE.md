@@ -33,13 +33,59 @@ Application de prise de notes. Projet de démonstration pour apprendre Claude Co
 
 ## Structure actuelle
 src/
-├── components/    # Composants React
-├── hooks/         # Hooks personnalisés
-│   └── __tests__/ # Tests des hooks
-├── services/      # Logique métier
-│   └── __tests__/ # Tests des services
-├── types/         # Définitions TypeScript
+├── components/
+│   ├── __tests__/
+│   │   ├── NoteForm.test.tsx
+│   │   ├── NoteItem.test.tsx
+│   │   └── NoteList.test.tsx
+│   ├── NoteForm.tsx
+│   ├── NoteItem.tsx
+│   └── NoteList.tsx
+├── hooks/
+│   ├── __tests__/
+│   │   └── useNotes.test.tsx
+│   └── useNotes.ts
+├── services/
+│   ├── __tests__/
+│   │   └── noteStorage.test.ts
+│   └── noteStorage.ts
+├── types/
+│   └── note.ts
 ├── App.tsx        # Composant racine
 ├── main.tsx       # Point d'entrée
 ├── setupTests.ts  # Configuration Vitest
 └── index.css      # Styles Tailwind
+
+## Fonctionnalités implémentées
+
+### Système de notes complet
+
+**Types** (`src/types/note.ts`)
+- `Note` : id, title, content, createdAt
+- `NewNote` : Omit<Note, 'id' | 'createdAt'>
+
+**Service** (`src/services/noteStorage.ts`)
+- `getNotes()` : lecture depuis localStorage
+- `saveNote(note)` : ajout avec génération d'id et date
+- `deleteNote(id)` : suppression par id
+- `getNoteById(id)` : recherche par id
+
+**Hook** (`src/hooks/useNotes.ts`)
+- `useNotes()` : état React synchronisé avec localStorage
+- Expose `notes`, `addNote`, `deleteNote`
+
+**Composants**
+- `NoteForm` : formulaire titre + contenu, validation (titre requis), reset après soumission
+- `NoteItem` : affichage d'une note avec date localisée (fr-FR) et bouton supprimer
+- `NoteList` : liste triée par date décroissante, message si vide
+- `App` : intègre le tout avec layout centré (`max-w-2xl`)
+
+### Couverture de tests
+37 tests au total, tous passants :
+- `noteStorage.test.ts` : 9 tests (getNotes, saveNote, deleteNote, getNoteById)
+- `useNotes.test.tsx` : 9 tests (initialisation, addNote, deleteNote)
+- `NoteForm.test.tsx` : 6 tests (rendu, soumission, validation, reset)
+- `NoteItem.test.tsx` : 5 tests (rendu, date formatée, suppression)
+- `NoteList.test.tsx` : 5 tests (état vide, rendu, tri, propagation onDelete)
+
+Dépendance de test ajoutée : `@testing-library/user-event`
